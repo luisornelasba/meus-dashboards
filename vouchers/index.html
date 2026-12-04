@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vouchers 2027 — Gerência de Mercado · SESI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --navy:#0B2A4A; --navy-2:#123B66; --blue:#164194; --blue-soft:#E8EEF9;
+  --green:#68B32D; --green-soft:#EEF7E6; --amber:#D98E04; --amber-soft:#FDF4E1;
+  --red:#C8372D; --red-soft:#FBEAE8; --gray:#8A97A8;
+  --bg:#F3F6FA; --card:#FFFFFF; --text:#14202E; --soft:#5D6B7C; --border:#E1E7EF;
+  --r:14px; --sh:0 1px 2px rgba(11,42,74,.05),0 6px 20px rgba(11,42,74,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--navy) 0%,var(--navy-2) 60%,var(--blue) 100%);color:#fff;padding:26px 32px 64px}
+.hwrap{max-width:1360px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;font-weight:600}
+h1{font-size:28px;font-weight:800;margin-top:4px;letter-spacing:-.01em}
+.sub{opacity:.85;margin-top:4px}
+.stamp{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 14px;font-size:12.5px}
+.stamp b{font-weight:700}
+main{max-width:1360px;margin:-44px auto 40px;padding:0 24px}
+.bar{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:9px 14px;border-radius:9px;font:600 13.5px Inter,sans-serif;color:var(--soft);cursor:pointer}
+.tab:hover{background:var(--bg)}
+.tab.on{background:var(--blue);color:#fff}
+.tab .n[hidden]{display:none}
+.tab .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.filters{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filters label{font-size:12px;color:var(--soft);font-weight:600}
+input[type=search]{min-width:260px}
+select,input[type=date],input[type=search]{font:500 13px Inter,sans-serif;border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:#fff;color:var(--text)}
+.btn{font:600 13px Inter,sans-serif;border:1px solid var(--border);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--navy)}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.pri:hover{filter:brightness(.95);color:#fff}
+.view{display:none;margin-top:18px}
+.view.on{display:block}
+.grid{display:grid;gap:16px}
+.k6{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.c2{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.c3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px}
+.kpi{position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+.kpi.g::before{background:var(--green)} .kpi.a::before{background:var(--amber)} .kpi.r::before{background:var(--red)} .kpi.n::before{background:var(--navy)}
+.kl{font-size:12px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.kv{font-size:clamp(20px,1.9vw,28px);white-space:nowrap;font-weight:800;margin-top:6px;letter-spacing:-.02em;color:var(--navy)}
+.kv small{font-size:14px;font-weight:600;color:var(--soft)}
+.ks{font-size:12.5px;color:var(--soft);margin-top:2px}
+.prog{height:6px;background:var(--bg);border-radius:4px;margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.kpi.g .prog i{background:var(--green)}
+h2{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.hint{font-size:12px;color:var(--soft);margin-bottom:12px}
+.ch{position:relative;height:280px}
+.ch.t{height:340px}
+.sec{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:1px;background:var(--border)}
+.attn{list-style:none;display:grid;gap:8px}
+.attn li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.attn li b{color:var(--navy)}
+.dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:5px;background:var(--gray)}
+.attn .r{background:var(--red-soft)} .attn .r .dot{background:var(--red)}
+.attn .a{background:var(--amber-soft)} .attn .a .dot{background:var(--amber)}
+.attn .g{background:var(--green-soft)} .attn .g .dot{background:var(--green)}
+.attn .b{background:var(--blue-soft)} .attn .b .dot{background:var(--blue)}
+.tw{overflow:auto;max-height:560px;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:12.8px}
+th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:9px 10px;white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{background:var(--navy-2)}
+td{padding:8px 10px;border-top:1px solid var(--border);white-space:nowrap}
+tr:nth-child(even) td{background:#FAFBFD}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600}
+.s-disp{background:#EEF1F5;color:#5D6B7C}.s-ent{background:var(--blue-soft);color:var(--blue)}
+.s-env{background:#E4F1F8;color:#11698E}.s-uso{background:var(--green-soft);color:#3D7A12}
+.s-can{background:#F1F1F1;color:#888;text-decoration:line-through}
+.s-sol{background:#F1ECFA;color:#6B46C1}
+.al-r{color:var(--red);font-weight:600}.al-a{color:var(--amber);font-weight:600}.al-b{color:var(--blue);font-weight:600}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tools .sp{flex:1}
+.cnt{font-size:12.5px;color:var(--soft)}
+.state{text-align:center;padding:60px 20px;color:var(--soft)}
+.state h3{color:var(--navy);font-size:18px;margin-bottom:6px}
+.banner{background:var(--amber-soft);border:1px solid #F3D9A4;color:#7A5200;padding:10px 14px;border-radius:10px;margin-top:14px;font-size:13px}
+.spin{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;margin:0 auto 14px;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+footer{max-width:1360px;margin:0 auto 30px;padding:0 24px;font-size:12px;color:var(--soft)}
+@media(max-width:760px){header{padding:20px 18px 56px}h1{font-size:22px}main{padding:0 12px}.c2{grid-template-columns:1fr}.filters{margin-left:0}.kv{font-size:24px}}
+@media print{header{padding-bottom:20px}main{margin-top:10px}.bar,.tools,footer{display:none}.view{display:block!important;break-inside:avoid}.card{box-shadow:none;border:1px solid var(--border)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div>
+      <div class="eyebrow">SESI · Gerência de Mercado</div>
+      <h1>Monitoramento dos Vouchers 2027</h1>
+      <div class="sub">Campanha de Vacinação 2027 e Ação SIPAT 2027 · <span id="unid">SESI SIA</span></div>
+    </div>
+    <div class="stamp" id="stamp">Carregando dados…</div>
+  </div>
+</header>
+
+<main>
+  <div class="bar">
+    <nav class="tabs" role="tablist">
+      <button class="tab on" data-v="exec">Visão Executiva</button>
+      <button class="tab" data-v="vac">Vacinação</button>
+      <button class="tab" data-v="sip">SIPAT</button>
+      <button class="tab" data-v="pend">Pendências<span class="n" id="nPend" hidden>0</span></button>
+      <button class="tab" data-v="base">Base completa</button>
+    </nav>
+    <div class="filters">
+      <label for="fCons">Consultor</label>
+      <select id="fCons"><option value="">Todos</option></select>
+      <label for="fDe">Saída de</label><input type="date" id="fDe">
+      <label for="fAte">até</label><input type="date" id="fAte">
+      <button class="btn" id="fLimpa" title="Limpar filtros">Limpar</button>
+    </div>
+  </div>
+
+  <div id="estado" class="card state" style="margin-top:18px"><div class="spin"></div>Carregando a base de vouchers…</div>
+  <div id="aviso"></div>
+
+  <!-- VISÃO EXECUTIVA -->
+  <section class="view" id="v-exec">
+    <div class="grid k6" id="kExec"></div>
+    <div class="sec">Pontos de atenção</div>
+    <div class="card"><ul class="attn" id="attn"></ul></div>
+    <div class="sec">Andamento dos vouchers</div>
+    <div class="grid c2">
+      <div class="card"><h2>Vacinação: do lote à utilização</h2><div class="hint">Quantidade de vouchers em cada etapa</div><div class="ch"><canvas id="cFunV"></canvas></div></div>
+      <div class="card"><h2>SIPAT: do lote à realização</h2><div class="hint">Quantidade de vouchers em cada etapa</div><div class="ch"><canvas id="cFunS"></canvas></div></div>
+      <div class="card"><h2>Entregas por mês</h2><div class="hint">Vouchers entregues às empresas, pela data de saída</div><div class="ch"><canvas id="cMes"></canvas></div></div>
+      <div class="card"><h2>Entregas por consultor</h2><div class="hint">Vouchers entregues (sem cancelados)</div><div class="ch t"><canvas id="cCons"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- VACINAÇÃO -->
+  <section class="view" id="v-vac">
+    <div class="grid k6" id="kVac"></div>
+    <div class="sec">Resultado financeiro e uso</div>
+    <div class="grid c3">
+      <div class="card"><h2>Situação dos vouchers</h2><div class="hint">Lote completo, por status</div><div class="ch"><canvas id="cStV"></canvas></div></div>
+      <div class="card"><h2>Serviço contratado</h2><div class="hint">Vouchers utilizados, por serviço</div><div class="ch"><canvas id="cServ"></canvas></div></div>
+      <div class="card"><h2>Valor líquido por consultor</h2><div class="hint">Soma do valor líquido (R$)</div><div class="ch"><canvas id="cRecCons"></canvas></div></div>
+    </div>
+    <div class="sec">Empresas atendidas</div>
+    <div class="card"><div class="tools"><input type="search" id="qVac" placeholder="Buscar empresa, CNPJ ou voucher…"><span class="sp"></span><span class="cnt" id="nVac"></span></div><div class="tw" id="tVac"></div></div>
+  </section>
+
+  <!-- SIPAT -->
+  <section class="view" id="v-sip">
+    <div class="grid k6" id="kSip"></div>
+    <div class="sec">Perfil das ações</div>
+    <div class="grid c3">
+      <div class="card"><h2>Situação dos vouchers</h2><div class="hint">Lote completo, por status</div><div class="ch"><canvas id="cStS"></canvas></div></div>
+      <div class="card"><h2>Temas escolhidos</h2><div class="hint">Vouchers entregues, por tema</div><div class="ch"><canvas id="cTema"></canvas></div></div>
+      <div class="card"><h2>Divisão CNAE</h2><div class="hint">Empresas por divisão CNAE (05 a 43)</div><div class="ch"><canvas id="cCnae"></canvas></div></div>
+    </div>
+    <div class="sec">Agenda das próximas SIPATs</div>
+    <div class="card"><div class="hint">SIPATs com data prevista a partir de hoje, não realizadas e não canceladas</div><div class="tw" id="tAgenda"></div></div>
+  </section>
+
+  <!-- PENDÊNCIAS -->
+  <section class="view" id="v-pend">
+    <div class="grid k6" id="kPend"></div>
+    <div class="sec">Lista de pendências</div>
+    <div class="card"><div class="tools">
+      <select id="pProg"><option value="">Vacinação e SIPAT</option><option>Vacinação</option><option>SIPAT</option></select>
+      <select id="pTipo"><option value="">Todos os tipos</option></select>
+      <span class="sp"></span><span class="cnt" id="nPendL"></span>
+      <button class="btn pri" id="xPend">Exportar Excel</button></div>
+      <div class="tw" id="tPend"></div></div>
+  </section>
+
+  <!-- BASE COMPLETA -->
+  <section class="view" id="v-base">
+    <div class="card"><div class="tools">
+      <select id="bProg"><option value="vac">Vacinação</option><option value="sip">SIPAT</option></select>
+      <select id="bSt"><option value="">Todos os status</option></select>
+      <label class="cnt"><input type="checkbox" id="bDisp"> incluir disponíveis</label>
+      <input type="search" id="bQ" placeholder="Buscar em qualquer campo…">
+      <span class="sp"></span><span class="cnt" id="nBase"></span>
+      <button class="btn pri" id="xBase">Exportar Excel</button></div>
+      <div class="tw" id="tBase"></div></div>
+  </section>
+</main>
+<footer id="rod">Painel gerado a partir da planilha de controle dos Vouchers 2027. Status, alertas e prazos seguem as mesmas regras da planilha, recalculados na data de hoje.</footer>
+
+<script>
+'use strict';
+const C={navy:'#0B2A4A',blue:'#164194',green:'#68B32D',amber:'#D98E04',red:'#C8372D',gray:'#B5C0CC',teal:'#11698E',purple:'#6B46C1'};
+const ST_COR={'Disponível':C.gray,'Entregue':C.blue,'Enviado SESI SIA':C.teal,'Utilizado':C.green,'Cancelado':'#6E6E6E','Solicitada':C.purple,'Agendada':C.teal,'Realizada':C.green};
+const ST_CLS={'Disponível':'s-disp','Entregue':'s-ent','Enviado SESI SIA':'s-env','Utilizado':'s-uso','Cancelado':'s-can','Solicitada':'s-sol','Agendada':'s-env','Realizada':'s-uso'};
+const nf=new Intl.NumberFormat('pt-BR'), pf=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
+const rf=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}), r0=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}), rk=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',notation:'compact',maximumFractionDigits:1});
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fd=d=>d?d.toLocaleDateString('pt-BR'):'';
+const DIA=864e5, dif=(a,b)=>Math.round((a-b)/DIA);
+const HOJE=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
+const pct=(a,b)=>b?a/b:0;
+Chart.defaults.font.family='Inter,system-ui,sans-serif';Chart.defaults.font.size=12;Chart.defaults.color='#5D6B7C';
+Chart.defaults.plugins.legend.labels.boxWidth=12;Chart.defaults.plugins.legend.labels.usePointStyle=true;
+
+let P={}, VAC=[], SIP=[], CH={};
+
+/* ---------------- regras (mesmas da planilha) ---------------- */
+function regrasVac(x){
+  x.dsD=dt(x.ds); x.envD=dt(x.env); x.duD=dt(x.du);
+  x.st=x.canc?'Cancelado':x.du?'Utilizado':x.env?'Enviado SESI SIA':x.ds?'Entregue':'Disponível';
+  x.desc=x.vb==null?null:Math.round(x.vb*P.desconto*100)/100;
+  x.liq=x.vb==null?null:Math.round((x.vb-x.desc)*100)/100;
+  x.dias=x.dsD&&x.duD?dif(x.duD,x.dsD):null;
+  x.al=x.canc?'':(x.du&&!x.ds)?'Utilizado sem data de saída':(x.ds&&!x.env)?'Pendente envio SESI SIA':(x.du&&x.vb==null)?'Informar valor bruto':(x.env&&!x.ds)?'Informar data de saída':(x.du&&!x.serv)?'Informar serviço contratado':'';
+  x.mov=x.st!=='Disponível'; x.circ=['Entregue','Enviado SESI SIA','Utilizado'].includes(x.st);
+  return x;
+}
+function regrasSip(x){
+  x.dsD=dt(x.ds); x.dsipD=dt(x.dsip); x.dsolD=dt(x.dsol); x.envD=dt(x.env); x.drD=dt(x.dr); x.aceD=dt(x.ace);
+  x.st=x.canc?'Cancelado':x.dr?'Realizada':x.env?'Agendada':x.dsol?'Solicitada':x.ds?'Entregue':'Disponível';
+  x.limD=x.dsipD?new Date(x.dsipD.getTime()-P.antecedencia*DIA):null;
+  x.antec=x.dsipD&&x.dsolD?dif(x.dsipD,x.dsolD):null;
+  const semSol=x.dsip&&!x.dsol&&!x.dr;
+  x.al=x.canc?'':(x.dr&&!x.ds)?'Realizada sem data de saída'
+    :(x.antec!=null&&x.antec<P.antecedencia)?`Solicitação fora do prazo (< ${P.antecedencia} dias)`
+    :(semSol&&HOJE>x.limD)?'Prazo de solicitação vencido'
+    :(semSol&&dif(x.limD,HOJE)<=P.alerta_dias)?'Prazo de solicitação vence em breve'
+    :(x.dsol&&!x.env)?'Pendente envio à área executora'
+    :(x.ds&&!x.tema)?'Informar tema escolhido'
+    :((x.dsol||x.env)&&!x.ds)?'Informar data de saída':'';
+  x.mov=x.st!=='Disponível'; x.circ=!['Disponível','Cancelado'].includes(x.st);
+  return x;
+}
+const GRAV={'Utilizado sem data de saída':'r','Realizada sem data de saída':'r','Prazo de solicitação vencido':'r','Pendente envio SESI SIA':'a','Pendente envio à área executora':'a','Prazo de solicitação vence em breve':'a'};
+const grav=a=>a.startsWith('Solicitação fora do prazo')?'a':(GRAV[a]||'b');
+const GRAV_NOME={r:'Crítica',a:'Atenção',b:'Cadastro'};
+
+/* ---------------- filtros ---------------- */
+function filtro(arr){
+  const c=$('fCons').value, de=dt($('fDe').value), ate=dt($('fAte').value);
+  return arr.filter(x=>{
+    if(c&&x.cons!==c)return false;
+    if((de||ate)&&!x.dsD)return false;
+    if(de&&x.dsD<de)return false;
+    if(ate&&x.dsD>ate)return false;
+    return true;
+  });
+}
+const filtrado=()=>!!($('fCons').value||$('fDe').value||$('fAte').value);
+
+/* ---------------- helpers de UI ---------------- */
+function kpi(cls,label,valor,sub,prog){
+  return `<div class="card kpi ${cls}"><div class="kl">${label}</div><div class="kv">${valor}</div><div class="ks">${sub||'&nbsp;'}</div>${prog!=null?`<div class="prog"><i style="width:${Math.min(100,prog*100).toFixed(1)}%"></i></div>`:''}</div>`;
+}
+function chart(id,cfg){ if(CH[id])CH[id].destroy(); CH[id]=new Chart($(id),cfg); }
+const conta=(arr,f)=>arr.reduce((m,x)=>{const k=f(x);if(k!=null&&k!=='')m[k]=(m[k]||0)+1;return m},{});
+const soma=(arr,f)=>arr.reduce((s,x)=>s+(f(x)||0),0);
+const ord=obj=>Object.entries(obj).sort((a,b)=>b[1]-a[1]);
+const pill=s=>`<span class="pill ${ST_CLS[s]||''}">${esc(s)}</span>`;
+const alTd=a=>a?`<span class="al-${grav(a)}">${esc(a)}</span>`:'';
+function barH(id,labels,data,cor,fmt){
+  labels=labels.map(quebra);
+  chart(id,{type:'bar',data:{labels,datasets:[{data,backgroundColor:cor,borderRadius:6,maxBarThickness:26}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+(fmt?fmt(c.raw):nf.format(c.raw))}}},
+      scales:{x:{beginAtZero:true,grid:{color:'#EEF1F5'},ticks:{precision:0,callback:v=>fmt?rk.format(v):v}},y:{grid:{display:false}}}}});
+}
+function donut(id,obj,ordem){
+  const lab=ordem.filter(k=>obj[k]);
+  chart(id,{type:'doughnut',data:{labels:lab,datasets:[{data:lab.map(k=>obj[k]),backgroundColor:lab.map(k=>ST_COR[k]),borderWidth:2,borderColor:'#fff'}]},
+    options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right'},tooltip:{callbacks:{label:c=>` ${c.label}: ${nf.format(c.raw)} (${pf.format(c.raw/c.dataset.data.reduce((a,b)=>a+b,0))})`}}}}});
+}
+function quebra(t){t=String(t);if(t.length<=24)return t;const w=t.split(' ');let a='',b=[];for(const x of w){if(!b.length&&(a+' '+x).trim().length<=24)a=(a+' '+x).trim();else b.push(x)}return [a,b.join(' ')]}
+/* tabela genérica com ordenação por coluna */
+function tabela(el,cols,rows,estado){
+  estado=estado||{};
+  const s=estado.sort;
+  if(s){const c=cols[s.i];rows=[...rows].sort((a,b)=>{let va=c.sv?c.sv(a):c.v(a),vb=c.sv?c.sv(b):c.v(b);va=va??'';vb=vb??'';return (va>vb?1:va<vb?-1:0)*s.d})}
+  if(!rows.length){$(el).innerHTML='<div class="state" style="padding:30px">Nenhum registro para os filtros atuais.</div>';return}
+  $(el).innerHTML=`<table><thead><tr>${cols.map((c,i)=>`<th data-i="${i}">${c.h}${s&&s.i===i?(s.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.n?'num':''}">${c.f?c.f(r):esc(c.v(r))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  $(el).querySelectorAll('th').forEach(th=>th.onclick=()=>{const i=+th.dataset.i;estado.sort={i,d:s&&s.i===i?-s.d:1};estado.re()});
+}
+function exportar(nome,cols,rows){
+  const dados=rows.map(r=>Object.fromEntries(cols.map(c=>[c.h,c.x?c.x(r):c.v(r)])));
+  const ws=XLSX.utils.json_to_sheet(dados), wb=XLSX.utils.book_new();
+  ws['!cols']=cols.map(c=>({wch:Math.max(10,c.h.length+2)}));
+  XLSX.utils.book_append_sheet(wb,ws,nome.slice(0,31));
+  XLSX.writeFile(wb,`${nome} ${HOJE.toISOString().slice(0,10)}.xlsx`);
+}
+
+/* ---------------- colunas ---------------- */
+const dCol=(h,k)=>({h,v:r=>fd(r[k]),sv:r=>r[k]?r[k].getTime():0,x:r=>r[k]||''});
+const COL_VAC=[
+  {h:'Voucher',v:r=>r.v},{h:'Status',v:r=>r.st,f:r=>pill(r.st)},dCol('Data de saída','dsD'),
+  {h:'Empresa / razão social',v:r=>r.emp},{h:'CNPJ',v:r=>r.cnpj},{h:'Consultor',v:r=>r.cons},
+  {h:'Proposta / venda',v:r=>r.prop},{h:'Entrega',v:r=>r.ent},dCol('Envio SESI SIA','envD'),dCol('Data de utilização','duD'),
+  {h:'Serviço contratado',v:r=>r.serv},
+  {h:'Valor bruto (R$)',n:1,v:r=>r.vb,f:r=>r.vb==null?'':rf.format(r.vb)},
+  {h:'Desconto (R$)',n:1,v:r=>r.desc,f:r=>r.desc==null?'':rf.format(r.desc)},
+  {h:'Valor líquido (R$)',n:1,v:r=>r.liq,f:r=>r.liq==null?'':rf.format(r.liq)},
+  {h:'Dias até utilização',n:1,v:r=>r.dias},{h:'Alerta / pendência',v:r=>r.al,f:r=>alTd(r.al)}];
+const COL_SIP=[
+  {h:'Voucher',v:r=>r.v},{h:'Status',v:r=>r.st,f:r=>pill(r.st)},dCol('Data de saída','dsD'),
+  {h:'Empresa / razão social',v:r=>r.emp},{h:'CNPJ',v:r=>r.cnpj},{h:'Divisão CNAE',n:1,v:r=>r.cnae},{h:'Consultor',v:r=>r.cons},
+  {h:'Nº proposta',v:r=>r.prop},dCol('Aceite da proposta','aceD'),{h:'Entrega',v:r=>r.ent},{h:'Tema escolhido',v:r=>r.tema},
+  dCol('Data prevista da SIPAT','dsipD'),dCol('Prazo limite p/ solicitação','limD'),dCol('Data da solicitação','dsolD'),
+  {h:'Antecedência (dias)',n:1,v:r=>r.antec},dCol('Envio área executora','envD'),dCol('Data de realização','drD'),
+  {h:'Alerta / pendência',v:r=>r.al,f:r=>alTd(r.al)}];
+
+/* ---------------- render ---------------- */
+function render(){
+  const V=filtro(VAC), S=filtro(SIP), F=filtrado();
+  const vCirc=V.filter(x=>x.circ), vUso=V.filter(x=>x.st==='Utilizado'), vEnv=V.filter(x=>['Enviado SESI SIA','Utilizado'].includes(x.st));
+  const sCirc=S.filter(x=>x.circ), sRea=S.filter(x=>x.st==='Realizada'), sAg=S.filter(x=>x.st==='Agendada'), sSol=S.filter(x=>['Solicitada','Agendada','Realizada'].includes(x.st));
+  const vDisp=VAC.filter(x=>x.st==='Disponível').length, sDisp=SIP.filter(x=>x.st==='Disponível').length;
+  const liq=soma(V.filter(x=>!x.canc),x=>x.liq), bru=soma(V.filter(x=>!x.canc),x=>x.vb), des=soma(V.filter(x=>!x.canc),x=>x.desc);
+  const pend=[...V.filter(x=>x.al).map(x=>({...x,prog:'Vacinação'})),...S.filter(x=>x.al).map(x=>({...x,prog:'SIPAT'}))];
+  const crit=pend.filter(x=>grav(x.al)==='r').length;
+  const nota=F?'no filtro':'do lote';
+
+  /* Executiva */
+  $('kExec').innerHTML=
+    kpi('', 'Vacinação · distribuídos', `${nf.format(vCirc.length)} <small>/ ${nf.format(P.lote_vacinacao)}</small>`, `${pf.format(pct(vCirc.length,P.lote_vacinacao))} do lote · ${nf.format(vDisp)} disponíveis`, pct(vCirc.length,P.lote_vacinacao))+
+    kpi('g','Vacinação · utilizados', nf.format(vUso.length), `${pf.format(pct(vUso.length,vCirc.length))} dos distribuídos`, pct(vUso.length,vCirc.length))+
+    kpi('n','Valor líquido gerado', r0.format(liq), `Bruto ${r0.format(bru)} · desconto ${r0.format(des)}`)+
+    kpi('', 'SIPAT · distribuídos', `${nf.format(sCirc.length)} <small>/ ${nf.format(P.lote_sipat)}</small>`, `${pf.format(pct(sCirc.length,P.lote_sipat))} do lote · ${nf.format(sDisp)} disponíveis`, pct(sCirc.length,P.lote_sipat))+
+    kpi('g','SIPAT · realizadas', nf.format(sRea.length), `${nf.format(sAg.length)} agendadas · ${pf.format(pct(sRea.length,sCirc.length))} dos distribuídos`, pct(sRea.length,sCirc.length))+
+    kpi(crit?'r':pend.length?'a':'g','Pendências abertas', nf.format(pend.length), crit?`${nf.format(crit)} críticas`:'nenhuma crítica');
+
+  /* Pontos de atenção */
+  const at=[];
+  const cnt=(arr,a)=>arr.filter(x=>x.al===a).length;
+  const venc=S.filter(x=>x.al==='Prazo de solicitação vencido');
+  if(venc.length)at.push(['r',`<b>${venc.length} SIPAT${venc.length>1?'s':''} com prazo de solicitação vencido</b> — a data prevista está a menos de ${P.antecedencia} dias e a solicitação não foi registrada. Reagendar com a empresa.`]);
+  const vsd=cnt(V,'Utilizado sem data de saída')+cnt(S,'Realizada sem data de saída');
+  if(vsd)at.push(['r',`<b>${vsd} voucher${vsd>1?'s':''} utilizado${vsd>1?'s':''} sem data de saída registrada</b> — corrigir a planilha para não distorcer os indicadores.`]);
+  const breve=S.filter(x=>x.al==='Prazo de solicitação vence em breve').sort((a,b)=>a.limD-b.limD);
+  if(breve.length)at.push(['a',`<b>${breve.length} SIPAT${breve.length>1?'s':''} com prazo de solicitação vencendo em até ${P.alerta_dias} dias</b> — o primeiro vence em ${fd(breve[0].limD)} (${esc(breve[0].emp||breve[0].v)}).`]);
+  const pe=cnt(V,'Pendente envio SESI SIA');
+  if(pe)at.push(['a',`<b>${pe} voucher${pe>1?'s':''} de vacinação entregue${pe>1?'s':''} e ainda não enviado${pe>1?'s':''} ao ${esc(P.unidade)}</b>.`]);
+  const pa=cnt(S,'Pendente envio à área executora');
+  if(pa)at.push(['a',`<b>${pa} SIPAT${pa>1?'s':''} solicitada${pa>1?'s':''} sem envio à área executora</b>.`]);
+  const fp=S.filter(x=>x.al.startsWith('Solicitação fora do prazo')).length;
+  if(fp)at.push(['a',`<b>${fp} SIPAT${fp>1?'s':''} solicitada${fp>1?'s':''} com menos de ${P.antecedencia} dias de antecedência</b> — risco operacional para a área executora.`]);
+  if(!F){
+    if(vDisp<=P.lote_vacinacao*0.1)at.push(['b',`<b>Estoque de vouchers de vacinação baixo</b>: ${vDisp} disponíveis de ${P.lote_vacinacao}. Se necessário, ampliar o lote na aba Configurações da planilha.`]);
+    if(sDisp<=P.lote_sipat*0.1)at.push(['b',`<b>Estoque de vouchers SIPAT baixo</b>: ${sDisp} disponíveis de ${P.lote_sipat}. Se necessário, ampliar o lote na aba Configurações da planilha.`]);
+  }
+  const val=dt(P.validade), dv=val?dif(val,HOJE):null;
+  const naoUsados=V.filter(x=>['Entregue','Enviado SESI SIA'].includes(x.st)).length;
+  if(dv!=null&&dv>=0&&dv<=90&&naoUsados)at.push(['a',`<b>Faltam ${dv} dias para a validade dos vouchers (${fd(val)})</b> e ${naoUsados} vouchers de vacinação distribuídos ainda não foram utilizados.`]);
+  const cad=pend.filter(x=>grav(x.al)==='b').length;
+  if(cad)at.push(['b',`<b>${cad} registro${cad>1?'s':''} com informação incompleta</b> (valor, serviço, tema ou data). Ver a aba Pendências.`]);
+  if(vUso.length){const dm=vUso.filter(x=>x.dias!=null);if(dm.length)at.push(['g',`Tempo médio entre a entrega e a utilização do voucher de vacinação: <b>${nf.format(Math.round(soma(dm,x=>x.dias)/dm.length))} dias</b>.`]);}
+  if(!at.length)at.push(['g','<b>Nenhum ponto crítico no momento.</b> Todos os vouchers movimentados estão com as etapas em dia.']);
+  $('attn').innerHTML=at.map(([c,t])=>`<li class="${c}"><span class="dot"></span><span>${t}</span></li>`).join('');
+
+  barH('cFunV',['Lote','Distribuídos','Enviados ao '+P.unidade,'Utilizados'],[F?null:P.lote_vacinacao,vCirc.length,vEnv.length,vUso.length].map(v=>v??0),[C.gray,C.blue,C.teal,C.green]);
+  barH('cFunS',['Lote','Distribuídos','Solicitadas','Enviadas à área executora','Realizadas'],[F?0:P.lote_sipat,sCirc.length,sSol.length,sAg.length+sRea.length,sRea.length],[C.gray,C.blue,C.purple,C.teal,C.green]);
+
+  // entregas por mês (data de saída)
+  const mk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  const mV=conta(vCirc.filter(x=>x.dsD),x=>mk(x.dsD)), mS=conta(sCirc.filter(x=>x.dsD),x=>mk(x.dsD));
+  const meses=[...new Set([...Object.keys(mV),...Object.keys(mS)])].sort();
+  chart('cMes',{type:'bar',data:{labels:meses.map(m=>{const[y,mm]=m.split('-');return MES[+mm-1]+'/'+y.slice(2)}),
+    datasets:[{label:'Vacinação',data:meses.map(m=>mV[m]||0),backgroundColor:C.blue,borderRadius:5},{label:'SIPAT',data:meses.map(m=>mS[m]||0),backgroundColor:C.green,borderRadius:5}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end'}},scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:'#EEF1F5'}},x:{grid:{display:false}}}}});
+
+  const cV=conta(vCirc,x=>x.cons||'(sem consultor)'), cS=conta(sCirc,x=>x.cons||'(sem consultor)');
+  const cons=[...new Set([...Object.keys(cV),...Object.keys(cS)])].sort((a,b)=>((cV[b]||0)+(cS[b]||0))-((cV[a]||0)+(cS[a]||0)));
+  chart('cCons',{type:'bar',data:{labels:cons,datasets:[{label:'Vacinação',data:cons.map(c=>cV[c]||0),backgroundColor:C.blue},{label:'SIPAT',data:cons.map(c=>cS[c]||0),backgroundColor:C.green}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end'}},scales:{x:{stacked:true,beginAtZero:true,ticks:{precision:0},grid:{color:'#EEF1F5'}},y:{stacked:true,grid:{display:false}}}}});
+
+  /* Vacinação */
+  const vUsoV=V.filter(x=>!x.canc&&x.liq!=null);
+  $('kVac').innerHTML=
+    kpi('n','Lote',nf.format(P.lote_vacinacao),`${esc(P.campanha)} · desconto ${pf.format(P.desconto)}`)+
+    kpi('', 'Distribuídos',nf.format(vCirc.length),`${pf.format(pct(vCirc.length,P.lote_vacinacao))} ${nota}`,pct(vCirc.length,P.lote_vacinacao))+
+    kpi('', 'Enviados ao '+esc(P.unidade),nf.format(vEnv.length),`${pf.format(pct(vEnv.length,vCirc.length))} dos distribuídos`,pct(vEnv.length,vCirc.length))+
+    kpi('g','Utilizados',nf.format(vUso.length),`${pf.format(pct(vUso.length,vCirc.length))} dos distribuídos`,pct(vUso.length,vCirc.length))+
+    kpi('n','Valor líquido',r0.format(liq),`Ticket médio ${vUsoV.length?r0.format(liq/vUsoV.length):'—'} por voucher`)+
+    kpi('a','Desconto concedido',r0.format(des),`${nf.format(V.filter(x=>x.canc).length)} vouchers cancelados`);
+  donut('cStV',conta(F?V:VAC,x=>x.st),['Disponível','Entregue','Enviado SESI SIA','Utilizado','Cancelado']);
+  const sv=ord(conta(vUso,x=>x.serv||'(não informado)'));
+  barH('cServ',sv.map(e=>e[0]),sv.map(e=>e[1]),C.green);
+  const rc={};V.filter(x=>!x.canc&&x.liq!=null).forEach(x=>{const k=x.cons||'(sem consultor)';rc[k]=(rc[k]||0)+x.liq});
+  const rco=ord(rc); barH('cRecCons',rco.map(e=>e[0]),rco.map(e=>Math.round(e[1]*100)/100),C.navy,v=>rf.format(v));
+  renderVacTab(V);
+
+  /* SIPAT */
+  const noPrazo=S.filter(x=>x.antec!=null), dentro=noPrazo.filter(x=>x.antec>=P.antecedencia).length;
+  $('kSip').innerHTML=
+    kpi('n','Lote',nf.format(P.lote_sipat),`Antecedência mínima ${P.antecedencia} dias`)+
+    kpi('', 'Distribuídos',nf.format(sCirc.length),`${pf.format(pct(sCirc.length,P.lote_sipat))} ${nota}`,pct(sCirc.length,P.lote_sipat))+
+    kpi('', 'Solicitadas',nf.format(sSol.length),`${pf.format(pct(sSol.length,sCirc.length))} dos distribuídos`,pct(sSol.length,sCirc.length))+
+    kpi('', 'Agendadas',nf.format(sAg.length),'enviadas à área executora')+
+    kpi('g','Realizadas',nf.format(sRea.length),`${pf.format(pct(sRea.length,sCirc.length))} dos distribuídos`,pct(sRea.length,sCirc.length))+
+    kpi(noPrazo.length&&dentro<noPrazo.length?'a':'g','Solicitações no prazo',noPrazo.length?pf.format(dentro/noPrazo.length):'—',`${dentro} de ${noPrazo.length} com ≥ ${P.antecedencia} dias`, noPrazo.length?dentro/noPrazo.length:null);
+  donut('cStS',conta(F?S:SIP,x=>x.st),['Disponível','Entregue','Solicitada','Agendada','Realizada','Cancelado']);
+  const tm=ord(conta(sCirc,x=>x.tema||'(não informado)')); barH('cTema',tm.map(e=>e[0]),tm.map(e=>e[1]),C.blue);
+  const cn=Object.entries(conta(sCirc,x=>x.cnae==null?null:x.cnae)).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  barH('cCnae',cn.map(e=>'Divisão '+String(e[0]).padStart(2,'0')),cn.map(e=>e[1]),C.teal);
+  const ag=S.filter(x=>x.dsipD&&x.dsipD>=HOJE&&!['Realizada','Cancelado'].includes(x.st)).sort((a,b)=>a.dsipD-b.dsipD);
+  const colAg=[COL_SIP[0],COL_SIP[11],{h:'Faltam (dias)',n:1,v:r=>dif(r.dsipD,HOJE)},COL_SIP[3],COL_SIP[6],COL_SIP[10],COL_SIP[1],COL_SIP[12],COL_SIP[17]];
+  const eAg=ESTADO.ag; eAg.re=()=>tabela('tAgenda',colAg,ag,eAg); eAg.re();
+
+  /* Pendências */
+  const pr=conta(pend,x=>grav(x.al));
+  $('kPend').innerHTML=
+    kpi(pend.length?'a':'g','Pendências abertas',nf.format(pend.length),'Vacinação e SIPAT')+
+    kpi('r','Críticas',nf.format(pr.r||0),'prazo vencido ou dado inconsistente')+
+    kpi('a','Atenção',nf.format(pr.a||0),'envio pendente ou prazo próximo')+
+    kpi('', 'Cadastro',nf.format(pr.b||0),'informação a completar');
+  $('nPend').textContent=pend.length; $('nPend').hidden=!pend.length;
+  const tipos=[...new Set(pend.map(x=>x.al))].sort(), selT=$('pTipo').value;
+  $('pTipo').innerHTML='<option value="">Todos os tipos</option>'+tipos.map(t=>`<option ${t===selT?'selected':''}>${esc(t)}</option>`).join('');
+  PEND=pend; renderPend();
+  renderBase();
+}
+
+let PEND=[];
+const ESTADO={vac:{},ag:{},pend:{sort:{i:0,d:1}},base:{}};
+const COL_PEND=[{h:'Gravidade',v:r=>GRAV_NOME[grav(r.al)],sv:r=>({r:0,a:1,b:2})[grav(r.al)],f:r=>`<span class="al-${grav(r.al)}">${GRAV_NOME[grav(r.al)]}</span>`},
+  {h:'Programa',v:r=>r.prog},{h:'Voucher',v:r=>r.v},{h:'Pendência',v:r=>r.al,f:r=>alTd(r.al)},{h:'Empresa / razão social',v:r=>r.emp},
+  {h:'Consultor',v:r=>r.cons},{h:'Status',v:r=>r.st,f:r=>pill(r.st)},dCol('Data de saída','dsD'),
+  {h:'Data de referência',v:r=>fd(r.limD||r.duD||r.drD||r.envD),sv:r=>(r.limD||r.duD||r.drD||r.envD||{getTime:()=>0}).getTime(),x:r=>fd(r.limD||r.duD||r.drD||r.envD)}];
+function pendFiltradas(){const p=$('pProg').value,t=$('pTipo').value;return PEND.filter(x=>(!p||x.prog===p)&&(!t||x.al===t))}
+function renderPend(){const r=pendFiltradas();$('nPendL').textContent=`${nf.format(r.length)} pendência(s)`;const e=ESTADO.pend;e.re=renderPend;tabela('tPend',COL_PEND,r,e)}
+function renderVacTab(V){
+  const q=$('qVac').value.trim().toLowerCase();
+  const r=(V||filtro(VAC)).filter(x=>x.mov).filter(x=>!q||[x.v,x.emp,x.cnpj,x.cons].join(' ').toLowerCase().includes(q));
+  $('nVac').textContent=`${nf.format(r.length)} voucher(s)`;
+  const cols=[COL_VAC[0],COL_VAC[1],COL_VAC[3],COL_VAC[4],COL_VAC[5],COL_VAC[2],COL_VAC[9],COL_VAC[10],COL_VAC[13],COL_VAC[15]];
+  const e=ESTADO.vac;e.re=()=>renderVacTab();tabela('tVac',cols,r,e);
+}
+function baseLinhas(){
+  const prog=$('bProg').value, st=$('bSt').value, q=$('bQ').value.trim().toLowerCase(), disp=$('bDisp').checked;
+  const cols=prog==='vac'?COL_VAC:COL_SIP;
+  const r=filtro(prog==='vac'?VAC:SIP).filter(x=>(disp||x.mov)&&(!st||x.st===st)&&(!q||cols.map(c=>c.v(x)).join(' ').toLowerCase().includes(q)));
+  return {cols,r,prog};
+}
+function renderBase(){
+  const prog=$('bProg').value, lista=prog==='vac'?['Disponível','Entregue','Enviado SESI SIA','Utilizado','Cancelado']:['Disponível','Entregue','Solicitada','Agendada','Realizada','Cancelado'];
+  const sel=$('bSt').value; $('bSt').innerHTML='<option value="">Todos os status</option>'+lista.map(s=>`<option ${s===sel?'selected':''}>${s}</option>`).join('');
+  const {cols,r}=baseLinhas(); $('nBase').textContent=`${nf.format(r.length)} registro(s)`;
+  const e=ESTADO.base;e.re=renderBase;tabela('tBase',cols,r,e);
+}
+
+/* ---------------- eventos ---------------- */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+  Object.values(CH).forEach(c=>c.resize());
+});
+['fCons','fDe','fAte'].forEach(id=>$(id).onchange=render);
+$('fLimpa').onclick=()=>{$('fCons').value='';$('fDe').value='';$('fAte').value='';render()};
+$('qVac').oninput=()=>renderVacTab();
+$('pProg').onchange=renderPend; $('pTipo').onchange=renderPend;
+$('bProg').onchange=()=>{$('bSt').value='';ESTADO.base.sort=null;renderBase()};
+['bSt','bDisp'].forEach(id=>$(id).onchange=renderBase); $('bQ').oninput=renderBase;
+$('xPend').onclick=()=>exportar('Pendências Vouchers',COL_PEND,pendFiltradas());
+$('xBase').onclick=()=>{const{cols,r,prog}=baseLinhas();exportar(prog==='vac'?'Vacinação 2027':'SIPAT 2027',cols,r)};
+
+/* ---------------- carga ---------------- */
+async function carregar(){
+  try{
+    const resp=await fetch('base.json?t='+Date.now(),{cache:'no-store'});
+    if(!resp.ok)throw new Error('HTTP '+resp.status);
+    const d=await resp.json();
+    if(!d||!d.parametros||!Array.isArray(d.vacinacao)||!Array.isArray(d.sipat))throw new Error('formato inesperado');
+    P=d.parametros; VAC=d.vacinacao.map(regrasVac); SIP=d.sipat.map(regrasSip);
+    const g=d.gerado_em?new Date(d.gerado_em):null;
+    $('stamp').innerHTML=`Atualizado em <b>${g?g.toLocaleDateString('pt-BR')+' às '+g.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—'}</b><br>Fonte: ${esc(d.origem||'planilha de controle')}`;
+    $('unid').textContent=P.unidade;
+    const cons=[...new Set([...VAC,...SIP].map(x=>x.cons).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    $('fCons').innerHTML='<option value="">Todos</option>'+cons.map(c=>`<option>${esc(c)}</option>`).join('');
+    $('estado').remove();
+    $('v-exec').classList.add('on');
+    if(![...VAC,...SIP].some(x=>x.mov))$('aviso').innerHTML='<div class="banner"><b>Ainda não há vouchers movimentados na planilha.</b> Os indicadores serão preenchidos automaticamente conforme as entregas forem registradas.</div>';
+    render();
+  }catch(e){
+    console.error(e);
+    $('stamp').textContent='Dados indisponíveis';
+    $('estado').innerHTML='<h3>Não foi possível carregar a base de vouchers</h3>Verifique se o arquivo <b>vouchers/base.json</b> foi gerado pelo robô de atualização (aba Actions do GitHub) e recarregue a página.<br><br><button class="btn" onclick="location.reload()">Tentar novamente</button>';
+  }
+}
+carregar();
+</script>
+</body>
+</html>
