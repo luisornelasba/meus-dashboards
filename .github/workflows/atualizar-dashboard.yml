@@ -7,6 +7,7 @@ on:
     paths:
       - 'entrada/**'
       - 'scripts/etl.py'
+      - 'scripts/etl_vouchers.py'
   workflow_dispatch:
 
 permissions:
@@ -28,13 +29,18 @@ jobs:
       - name: Instalar as bibliotecas
         run: pip install -r requirements.txt
 
+      - name: Processar a base de Vouchers 2027
+        # Painel isolado: se falhar, não interrompe os demais dashboards.
+        continue-on-error: true
+        run: python scripts/etl_vouchers.py
+
       - name: Processar a planilha do CRM
         run: python scripts/etl.py
 
       - name: Conferir os arquivos gerados
         run: |
           echo "Arquivos de dados presentes apos o ETL:"
-          for f in alimentacao/dados.json bp/base.json vacinas/base.json iel/base.json producao-area-mercado/base.json contratos/base.json; do
+          for f in alimentacao/dados.json bp/base.json vacinas/base.json iel/base.json producao-area-mercado/base.json contratos/base.json vouchers/base.json; do
             if [ -f "$f" ]; then
               echo "  OK   $f  ($(du -h "$f" | cut -f1))"
             else
@@ -49,7 +55,7 @@ jobs:
           # O dashboard principal (Alimentacao) e os demais alimentados pela
           # mesma planilha. Cada base.json so entra se o ETL tiver gerado.
           git add alimentacao/dados.json
-          for pasta in bp vacinas iel producao-area-mercado contratos; do
+          for pasta in bp vacinas iel producao-area-mercado contratos vouchers; do
             if [ -f "$pasta/base.json" ]; then
               git add "$pasta/base.json"
               echo "Incluido no commit: $pasta/base.json"
